@@ -23,17 +23,36 @@ const ICONO_ALTA = crearIcono("#dc2626");
 const ICONO_MEDIA = crearIcono("#fb923c");
 const ICONO_NEUTRO = crearIcono("#6b7280");
 
-function AjustarVista({ puntos }: { puntos: [number, number][] }) {
+// Ícono distinto (halo azul) para la ubicación del usuario, para que nunca
+// se confunda con un centro en el mapa.
+const ICONO_USUARIO = L.divIcon({
+  className: "",
+  html: `<div style="width:16px;height:16px;border-radius:9999px;background:#2563eb;border:3px solid white;box-shadow:0 0 0 5px rgba(37,99,235,0.35),0 1px 4px rgba(0,0,0,.5)"></div>`,
+  iconSize: [16, 16],
+  iconAnchor: [8, 8],
+});
+
+function AjustarVista({
+  puntos,
+  ubicacionUsuario,
+}: {
+  puntos: [number, number][];
+  ubicacionUsuario: { lat: number; lng: number } | null;
+}) {
   const map = useMap();
 
   useEffect(() => {
+    if (ubicacionUsuario) {
+      map.setView([ubicacionUsuario.lat, ubicacionUsuario.lng], 14);
+      return;
+    }
     if (puntos.length === 0) return;
     if (puntos.length === 1) {
       map.setView(puntos[0], 14);
     } else {
       map.fitBounds(puntos, { padding: [40, 40] });
     }
-  }, [puntos, map]);
+  }, [puntos, ubicacionUsuario, map]);
 
   return null;
 }
@@ -41,9 +60,11 @@ function AjustarVista({ puntos }: { puntos: [number, number][] }) {
 export default function MapaDirectorio({
   centros,
   necesidadesPorCentro,
+  ubicacionUsuario = null,
 }: {
   centros: Centro[];
   necesidadesPorCentro: Map<string, Necesidad[]>;
+  ubicacionUsuario?: { lat: number; lng: number } | null;
 }) {
   const centrosConUbicacion = centros.filter(
     (c): c is Centro & { lat: number; lng: number } => c.lat != null && c.lng != null,
@@ -61,7 +82,12 @@ export default function MapaDirectorio({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <AjustarVista puntos={puntos} />
+      <AjustarVista puntos={puntos} ubicacionUsuario={ubicacionUsuario} />
+      {ubicacionUsuario && (
+        <Marker position={[ubicacionUsuario.lat, ubicacionUsuario.lng]} icon={ICONO_USUARIO}>
+          <Popup>Tu ubicación</Popup>
+        </Marker>
+      )}
       {centrosConUbicacion.map((c) => {
         const necesidades = necesidadesPorCentro.get(c.id) ?? [];
         const tieneAlta = necesidades.some((n) => n.urgencia === "alta");

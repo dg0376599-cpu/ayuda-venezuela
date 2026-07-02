@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Flag } from "lucide-react";
+import { Flag, Navigation } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { TIPOS_CENTRO, URGENCIA_INFO, compararUrgencia, formatearTelefonoWhatsApp } from "@/lib/centros";
@@ -82,25 +82,38 @@ export default function CentroCard({
         </div>
       )}
 
-      {/* Fila de botones: siempre elementos simples de una línea, nunca
-          comparte espacio con el formulario expandido (eso rompía el
-          layout en desktop, aplastando el botón de WhatsApp). */}
+      {/* Fila de botones: nunca comparte espacio con el formulario expandido
+          (eso rompía el layout en desktop, aplastando el botón de
+          WhatsApp). Usa flex-wrap + min-width en vez de un reparto fijo de
+          columnas: si no entran cómodos en una fila, el que sobra se
+          envuelve a su propia línea en vez de comprimirse. */}
       {!avisoAbierto && (
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-2">
           {centro.telefono && (
             <a
               href={`https://wa.me/${formatearTelefonoWhatsApp(centro.telefono)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 flex-1 items-center justify-center rounded-lg bg-green-600 text-sm font-semibold text-white transition-colors hover:bg-green-700"
+              className="flex h-11 min-w-40 flex-1 items-center justify-center rounded-lg bg-green-600 text-sm font-semibold text-white transition-colors hover:bg-green-700"
             >
               Escribir por WhatsApp
+            </a>
+          )}
+          {centro.lat != null && centro.lng != null && (
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${centro.lat},${centro.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-11 min-w-40 flex-1 items-center justify-center gap-1.5 rounded-lg border-2 border-foreground/20 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/5"
+            >
+              <Navigation className="h-4 w-4" aria-hidden="true" />
+              Cómo llegar
             </a>
           )}
           {!avisoEnviado && (
             <button
               onClick={() => setAvisoAbierto(true)}
-              className="flex h-11 flex-1 items-center justify-center rounded-lg border-2 border-foreground/20 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/5"
+              className="flex h-11 min-w-40 flex-1 items-center justify-center rounded-lg border-2 border-foreground/20 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/5"
             >
               Voy en camino
             </button>

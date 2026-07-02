@@ -72,6 +72,9 @@ export default function DirectorioClient({
       (pos) => {
         setUbicacionUsuario({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setBuscandoUbicacion(false);
+        // En mobile el mapa arranca colapsado: si no lo abrimos, el
+        // centrado y zoom hacia la ubicación del usuario queda invisible.
+        setMapaAbiertoEnMobile(true);
       },
       () => {
         setErrorUbicacion("No pudimos acceder a tu ubicación. Revisá los permisos del navegador.");
@@ -332,7 +335,11 @@ export default function DirectorioClient({
           className={`${mapaAbierto ? "block" : "hidden"} h-72 w-full shrink-0 sm:block lg:sticky lg:top-6 lg:h-[70vh] lg:w-95`}
         >
           {mapaAbierto && (
-            <MapaDirectorio centros={centrosFiltrados} necesidadesPorCentro={necesidadesPorCentro} />
+            <MapaDirectorio
+              centros={centrosFiltrados}
+              necesidadesPorCentro={necesidadesPorCentro}
+              ubicacionUsuario={ubicacionUsuario}
+            />
           )}
         </div>
 
